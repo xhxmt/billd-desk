@@ -1011,36 +1011,6 @@ function main() {
     }
   );
 
-  ipcMain.handle(
-    IPC_EVENT.setWindowPosition,
-    (_event, reqData: IIpcRendererData) => {
-      console.log(`electron收到${IPC_EVENT.setWindowPosition}`, reqData);
-      const { requestId, data } = reqData;
-      const { x, y, windowId } = data;
-      const win = windowMap.get(windowId);
-      const res = {
-        windowId,
-        requestId,
-        data: {},
-        code: 0,
-      };
-      if (win) {
-        if (winBounds) {
-          // electron无边框窗口在Windows下拖拽导致窗口放大（Windows系统缩放不为100%时）
-          // https://github.com/electron/electron/issues/20320
-          // https://github.com/electron/electron/issues/10862
-          if (!win?.isDestroyed()) {
-            win.setBounds(winBounds);
-          }
-        }
-        win?.setPosition(x, y);
-      } else {
-        res.code = 1;
-      }
-      return res;
-    }
-  );
-
   ipcMain.on(
     IPC_EVENT.setWindowPosition,
     (_event, reqData: IIpcRendererData) => {
